@@ -13,6 +13,25 @@ This means that when the key `hello` is being accessed it would return `World`.
 ### Differences between Messages and Terms
 To convert a Message into a Term the key needs to be prepended with a `-`. This means that when `hello` should be a term, this should be done:
 ```ftl
+-hello = World 
+```
+
+Terms are similar to regular messages but they can only be used as references in other messages. The runtime cannot retrieve terms directly. They are best used to define vocabulary and glossary items which can be used consistently across the localization of the entire product:
+```ftl
+-brand-name = Firefox
+
+about = About { -brand-name }.
+update-successful = { -brand-name } has been updated.
+```
+
+Term values follow the same rules as message values. They can be simple text, or they can interpolate other expressions, including variables. However, while messages receive data for variables directly from the accessing scope, terms receive such data from messages in which they are used.
+Such references take the form of `-term(…)` where the variables available inside of the term are defined between the parentheses, e.g. `-term(param: "value")`.
+
+```ftl
+# A contrived example to demonstrate how variables
+# can be passed to terms.
+-https = https://{ $host }
+visit = Visit { -https(host: "example.com") } for more information.
 ```
 
 ### Placeables
