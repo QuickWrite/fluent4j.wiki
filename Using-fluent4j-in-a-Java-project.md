@@ -1,69 +1,61 @@
 ## Installation
 `fluent4j` can easily be included in an existing Maven or Gradle project by just adding it as a dependency:
-
 ### Maven
 ```xml
 <repositories>
-    ...
     <repository>
         <id>quickwrite-net-fluent4j</id>
         <url>https://dl.cloudsmith.io/public/quickwrite-net/fluent4j/maven/</url>
     </repository>
-    ...
 </repositories>
 ```
 ```xml
 <dependencies>
-    ...
     <dependency>
-        <groupId>quickwrite-net</groupId>
-        <artifactId>fluent4j</artifactId>
+        <groupId>net.quickwrite</groupId>
+        <artifactId>fluent-builder</artifactId>
         <version>{{package-version}}</version>
     </dependency>
-    ...
 </dependencies>
 ```
 
 ### Gradle
 ```groovy
 repositories {
-    ...
     maven {
         url "https://dl.cloudsmith.io/public/quickwrite-net/fluent4j/maven/"
     }
-    ...
 }
 ```
 ```groovy
 dependencies {
-    ...
-    implementation 'net.quickwrite:fluent4j:{{package-version}}'
-    ...
+    implementation 'net.quickwrite:fluent-builder:{{package-version}}'
 }
 ```
 
-## Using it
+## Quickstart
 Fluent is based on different Fluent Resources. These Resources do contain the content and need to be parsed by the parser and then added into a bundle. In these bundles the messages can be accessed with the different locales and functions so that the different messages can be changed depending on the region.
 ```java
-FluentResource resource = FluentParser.parse("hello = World");
-FluentBundle bundle = new ResourceFluentBundle(ULocale.ENGLISH, resource);
+FluentResource resource = ResourceParserBuilder.defaultParser().parse(FluentIteratorFactory.fromString("hello = World"));
 ```
 
-To access the messages that were saved inside the `FluentBundle` the `getMessage` method should be used. If the `getMessage` method does get `null` as the `arguments` parameter it automatically defaults on using the `FluentArgs.EMPTY_ARGS` as the parameter. It is returning an optional if the message exists:
+To be able to use these Resources they must be added towards a `FluentBundle`. This Bundle contains the different messages in the `FluentResource`s, but also the locale (can be interpreted as the language) it should use and different functions that the messages can access. This `FluentBundle` is being built using the `FluentBundleBuilder` class:
 ```java
-//                                                                    The key ↓       ↓ The arguments
-System.out.println("The message for the key 'hello': " + bundle.getMessage("hello", null).get());
+FluentBundle bundle = FluentBundleBuilder.builder(Locale.ENGLISH)
+                                         .addResource(resource)
+                                         .build();
 ```
 
-This would print out:
-```
-The message for the key 'hello': World
-```
+In this case we build a `FluentBundle` which contains a single `FluentResource`, has the default english locale and does not contain any functions.
 
-### Using builders
-To make the process a little bit easier the builder pattern is used to make the creation of `FluentBundle`s easier:
+To access and resolve the message with the context the `.resolveMessage`-Method is being used which accepts the key of the message (in this case it can only be `hello`) and an instance of a `ResultBuilder` which it also returns in an `Optional` (It can also accept arguments in an overloaded version). The `ResultBuilder` is being used to concatenate all of the different parts of the message.
+
 ```java
-FluentBundle bundle = new FluentBundleBuilder(ULocale.ENGLISH, "hello = World").build();
+//                                   The key ↓                  ↓ The ResultBuilder
+System.out.println(bundle.resolveMessage("hello", StringResultFactory.construct()).get());
 ```
-
-If more resources need to be added the `addResource` and if functions should be added the `addFunction` method can be used.
+In this case the `.resolveMessage`-method returns a valid `Optional` with the `ResultBuilder` that has been constructed which can be accessed through the `.get`-method of the `Optional`.
+If the program now gets run the console output would be:
+```console
+World
+```
