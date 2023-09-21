@@ -34,7 +34,7 @@ dependencies {
 ```
 
 ## Quickstart
-Fluent is based on different Fluent Resources. These Resources do contain the content and need to be parsed by the parser and then added into a bundle. In these bundles the messages can be accessed with the different locales and functions so that the different messages can be changed depending on the region.
+Fluent is based on different Fluent Resources. These Resources themselves are the parsed version of Fluent files or other types of content (like this string here). They are an intermediate representation for the system which can be combined into a Bundle.
 ```java
 FluentResource resource = ResourceParserBuilder.defaultParser().parse(FluentIteratorFactory.fromString("hello = World"));
 ```
